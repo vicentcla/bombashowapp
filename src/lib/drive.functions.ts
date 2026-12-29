@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { requireDriveAuth } from "@/lib/drive-auth";
+import { sniffFileMime, type DriveFileData } from "@/lib/driveDownload";
 
 export type DriveFile = { id: string; name: string; mimeType: string };
 
@@ -92,8 +93,15 @@ export const listDriveFiles = createServerFn({ method: "POST" })
     return files.length ? { status: "ok", files } : { status: "empty", files };
   });
 
-export type DriveFileResult =
-  { status: "ok"; mimeType: string; base64: string } | { status: "error"; message: string };
+export type DriveFileResult = DriveFileData;
+
+function toBase64(bytes: Uint8Array): string {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin);
+}
 
 export const getDriveFile = createServerFn({ method: "POST" })
   .middleware([requireDriveAuth])
@@ -118,23 +126,34 @@ export const getDriveFile = createServerFn({ method: "POST" })
     } else {
       return { status: "error", message: "Falta la clave de Google Drive en el servidor" };
     }
-    if (!res.ok) {
+    let failure = "";
+    if (res.ok) {
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      const mime = sniffFileMime(bytes, res.headers.get("content-type"));
+      if (mime) return { status: "ok", mimeType: mime, base64: toBase64(bytes) };
+      failure = "Google Drive no ha devuelto un PDF ni una imagen";
+    } else {
       let msg = "";
       try {
         msg = ((await res.json()) as { error?: { message?: string } }).error?.message ?? "";
       } catch {
         /* empty */
       }
-      return { status: "error", message: `Google Drive (HTTP ${res.status}): ${sanitize(msg)}` };
+      failure = `Google Drive (HTTP ${res.status}): ${sanitize(msg)}`;
     }
-    const bytes = new Uint8Array(await res.arrayBuffer());
-    let bin = "";
-    for (let i = 0; i < bytes.length; i += 0x8000) {
-      bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    console.log(`[drive] descarga directa fallida status=${res.status}; probando alternativa`);
+    try {
+      const alt = await fetch(
+        `https://drive.usercontent.google.com/download?id=${data.fileId}&export=download&confirm=t`,
+      );
+      if (alt.ok) {
+        const bytes = new Uint8Array(await alt.arrayBuffer());
+        const mime = sniffFileMime(bytes, alt.headers.get("content-type"));
+        if (mime) return { status: "ok", mimeType: mime, base64: toBase64(bytes) };
+      }
+      console.log(`[drive] descarga alternativa fallida status=${alt.status}`);
+    } catch {
+      /* empty */
     }
-    return {
-      status: "ok",
-      mimeType: res.headers.get("content-type") ?? "application/pdf",
-      base64: btoa(bin),
-    };
+    return { status: "error", message: failure };
   });

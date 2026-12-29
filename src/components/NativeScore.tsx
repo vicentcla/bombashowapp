@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getDriveFile } from "@/lib/drive.functions";
+import { driveFileStaleTime } from "@/lib/driveDownload";
 import { ReportProblem } from "@/components/ReportProblem";
 import { sanitizeReportText } from "@/lib/reportDiagnostics";
 import { haptic } from "@/lib/haptics";
@@ -55,7 +56,7 @@ export function NativeScore({
   const file = useQuery({
     queryKey: ["drive_file", fileId],
     queryFn: () => fetchFile({ data: { fileId } }),
-    staleTime: 30 * 60 * 1000,
+    staleTime: driveFileStaleTime,
     gcTime: 30 * 60 * 1000,
   });
   const box = useRef<HTMLDivElement>(null);
@@ -87,6 +88,7 @@ export function NativeScore({
       setErr(d.message);
       return;
     }
+    setErr(null);
     const bytes = decode(d.base64);
     if (d.mimeType.startsWith("image/")) {
       const url = URL.createObjectURL(new Blob([bytes], { type: d.mimeType }));

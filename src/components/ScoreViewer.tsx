@@ -15,6 +15,7 @@ import { useQuery } from "@tanstack/react-query";
 import { GoogleDriveIcon } from "@/components/BrandIcons";
 import { getDriveFile, listDriveFiles } from "@/lib/drive.functions";
 import { driveUrl } from "@/lib/drive";
+import { driveFileStaleTime } from "@/lib/driveDownload";
 import { haptic } from "@/lib/haptics";
 import { NativeScore } from "@/components/NativeScore";
 import { useSetlists, useSetlistItems, type DriveFolder } from "@/lib/queries";
@@ -182,7 +183,7 @@ export function ScoreViewer({ folder, onClose }: { folder: DriveFolder; onClose:
       void qc.prefetchQuery({
         queryKey: ["drive_file", item.id],
         queryFn: () => fetchDrive({ data: { fileId: item.id } }),
-        staleTime: 30 * 60 * 1000,
+        staleTime: driveFileStaleTime,
       });
     }
   }, [open, nextItem?.id, prevItem?.id]);

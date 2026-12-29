@@ -774,7 +774,7 @@ export function useSaveBoloMessage() {
       id?: string;
       title: string;
       template: BoloTemplate;
-      data: Json;
+      data: NonNullable<Json>;
       message: string;
     }): Promise<string> => {
       const { id, ...rest } = input;
