@@ -89,7 +89,8 @@ export const listDriveFiles = createServerFn({ method: "POST" })
             }
           : { id: f.id, name: f.name, mimeType: f.mimeType },
       )
-      .filter((f) => f.mimeType === "application/pdf" || f.mimeType.startsWith("image/"));
+      .filter((f) => f.mimeType === "application/pdf" || f.mimeType.startsWith("image/"))
+      .filter((f, i, all) => all.findIndex((o) => o.id === f.id) === i);
     return files.length ? { status: "ok", files } : { status: "empty", files };
   });
 
