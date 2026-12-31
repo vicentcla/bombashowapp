@@ -43,7 +43,7 @@ function IndexRedirect() {
 function AppLoadingScreen() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-5 bg-background px-6 text-center">
-      <img src="/logo-titulo-2.png" alt="La Bomba Show" className="h-28 w-auto" />
+      <img src="/logo-titulo-2.webp" alt="La Bomba Show" className="h-28 w-auto" />
       <div className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-primary" />
       <p className="text-sm font-semibold text-muted-foreground">Cargando la app…</p>
     </main>

@@ -12,7 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-const ANIVERSARIO_SRC = "/logo-x-final-3.png";
+const ANIVERSARIO_SRC = "/logo-x-final-3.webp";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { BoloMode } from "@/components/BoloMode";
 import { TunerMetronome } from "@/components/TunerMetronome";

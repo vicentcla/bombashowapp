@@ -27,6 +27,7 @@ function Tuner() {
   const [a4, setA4] = useState(442);
   const [freq, setFreq] = useState<number | null>(null);
   const [error, setError] = useState("");
+  const [paused, setPaused] = useState(false);
   const stop = useRef<() => void>(() => {});
 
   useEffect(() => {
@@ -43,16 +44,49 @@ function Tuner() {
   }
 
   async function start() {
+    stop.current();
+    setError("");
+    const ctx = new AudioContext();
+    let stream: MediaStream | null = null;
+    let raf = 0;
+    let dead = false;
+    const wake = () => {
+      if (!dead && ctx.state !== "running") void ctx.resume().catch(() => {});
+    };
+    const onState = () => setPaused(!dead && ctx.state !== "running");
+    const onVisible = () => {
+      if (document.visibilityState === "visible") wake();
+    };
+    ctx.addEventListener("statechange", onState);
+    document.addEventListener("pointerdown", wake);
+    document.addEventListener("touchend", wake);
+    document.addEventListener("visibilitychange", onVisible);
+    stop.current = () => {
+      if (dead) return;
+      dead = true;
+      cancelAnimationFrame(raf);
+      ctx.removeEventListener("statechange", onState);
+      document.removeEventListener("pointerdown", wake);
+      document.removeEventListener("touchend", wake);
+      document.removeEventListener("visibilitychange", onVisible);
+      stream?.getTracks().forEach((t) => t.stop());
+      void ctx.close().catch(() => {});
+      setPaused(false);
+    };
+    wake();
     try {
-      setError("");
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const ctx = new AudioContext();
-      void ctx.resume();
+      const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (dead) {
+        s.getTracks().forEach((t) => t.stop());
+        return;
+      }
+      stream = s;
+      wake();
+      onState();
       const an = ctx.createAnalyser();
       an.fftSize = 2048;
-      ctx.createMediaStreamSource(stream).connect(an);
+      ctx.createMediaStreamSource(s).connect(an);
       const buf = new Float32Array(an.fftSize);
-      let raf = 0;
       const loop = () => {
         an.getFloatTimeDomainData(buf);
         const f = detectPitch(buf, ctx.sampleRate);
@@ -60,12 +94,8 @@ function Tuner() {
         raf = requestAnimationFrame(loop);
       };
       loop();
-      stop.current = () => {
-        cancelAnimationFrame(raf);
-        stream.getTracks().forEach((t) => t.stop());
-        void ctx.close();
-      };
     } catch {
+      stop.current();
       setError("No se ha podido usar el micrófono. Revisa los permisos.");
     }
   }
@@ -85,7 +115,11 @@ function Tuner() {
       <div className="comic rounded-xl bg-card p-5">
         <p className={`text-6xl font-extrabold ${ok ? "text-primary" : ""}`}>{note}</p>
         <p className="mt-1 text-sm font-bold text-muted-foreground">
-          {freq ? `${freq.toFixed(1)} Hz · ${cents > 0 ? "+" : ""}${cents} cents` : "Toca una nota"}
+          {freq
+            ? `${freq.toFixed(1)} Hz · ${cents > 0 ? "+" : ""}${cents} cents`
+            : paused
+              ? "Toca la pantalla para activar el afinador"
+              : "Toca una nota"}
         </p>
         <div className="relative mx-auto mt-4 h-3 w-full max-w-xs rounded-full bg-muted">
           <div className="absolute left-1/2 top-[-4px] h-5 w-0.5 bg-foreground/40" />
@@ -151,6 +185,7 @@ function Metronome() {
 
   function start() {
     const ctx = new AudioContext();
+    void ctx.resume().catch(() => {});
     let next = ctx.currentTime + 0.1;
     let i = 0;
     const timer = window.setInterval(() => {
@@ -174,8 +209,9 @@ function Metronome() {
       }
     }, 25);
     stopRef.current = () => {
+      stopRef.current = () => {};
       clearInterval(timer);
-      void ctx.close();
+      void ctx.close().catch(() => {});
     };
     setRunning(true);
   }

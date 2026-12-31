@@ -13,7 +13,7 @@ import { PullToRefresh } from "@/components/PullToRefresh";
 import { TunerMetronome } from "@/components/TunerMetronome";
 import { InstallInvite } from "@/components/InstallApp";
 
-const LOGO_SRC = "/logo-titulo-2.png";
+const LOGO_SRC = "/logo-titulo-2.webp";
 
 const BAR_LIMIT = 4;
 

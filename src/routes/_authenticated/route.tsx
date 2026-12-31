@@ -60,7 +60,7 @@ function AuthGate() {
 function AppLoadingScreen() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-5 bg-background px-6 text-center">
-      <img src="/logo-titulo-2.png" alt="La Bomba Show" className="h-28 w-auto" />
+      <img src="/logo-titulo-2.webp" alt="La Bomba Show" className="h-28 w-auto" />
       <div className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-primary" />
       <p className="text-sm font-semibold text-muted-foreground">Cargando tu sesión…</p>
     </main>
@@ -125,7 +125,7 @@ function OnboardingForm() {
       <div className="absolute right-4 top-4">
         <ThemeToggle />
       </div>
-      <img src="/logo-titulo-2.png" alt="Logo de La Bomba Show" className="mb-2 h-32 w-auto" />
+      <img src="/logo-titulo-2.webp" alt="Logo de La Bomba Show" className="mb-2 h-32 w-auto" />
 
       <form onSubmit={submit} className="comic w-full max-w-sm rounded-xl bg-card p-5">
         <h1 className="mb-1 text-3xl">Crea tu usuario</h1>
@@ -228,7 +228,7 @@ function PendingApprovalScreen({ status }: { status?: ApprovalStatus | undefined
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-6">
-      <img src="/logo-titulo-2.png" alt="La Bomba Show" className="mb-4 h-28 w-auto" />
+      <img src="/logo-titulo-2.webp" alt="La Bomba Show" className="mb-4 h-28 w-auto" />
       <div className="comic flex w-full max-w-sm flex-col items-center gap-3 rounded-xl bg-card p-6 text-center">
         <div
           className={`flex h-14 w-14 items-center justify-center rounded-full ${
@@ -267,7 +267,7 @@ function ProfileErrorScreen({ onRetry }: { onRetry: () => void }) {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-6">
-      <img src="/logo-titulo-2.png" alt="La Bomba Show" className="mb-4 h-28 w-auto" />
+      <img src="/logo-titulo-2.webp" alt="La Bomba Show" className="mb-4 h-28 w-auto" />
       <div className="comic flex w-full max-w-sm flex-col items-center gap-3 rounded-xl bg-card p-6 text-center">
         <h1 className="text-2xl font-extrabold leading-none">No hemos podido cargar tu perfil</h1>
         <p className="text-sm font-bold text-muted-foreground">
