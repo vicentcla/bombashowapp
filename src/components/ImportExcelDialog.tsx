@@ -1,3 +1,4 @@
+import { useBackClose } from "@/hooks/useBackClose";
 import { useState, useMemo, useEffect } from "react";
 import { X, Upload, FileSpreadsheet, CheckSquare, Square } from "lucide-react";
 import { toast } from "sonner";
@@ -146,6 +147,7 @@ export function ImportExcelDialog({
   onImported: () => void;
   existingTitles: Set<string>;
 }) {
+  useBackClose(true, onClose);
   const [mode, setMode] = useState<"preset" | "paste">("preset");
   const [pastedText, setPastedText] = useState("");
   const [selectedTitles, setSelectedTitles] = useState<Set<string>>(new Set());

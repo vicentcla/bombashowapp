@@ -1,3 +1,4 @@
+import { useBackClose } from "@/hooks/useBackClose";
 import { useState, useMemo, useEffect } from "react";
 import {
   X,
@@ -161,6 +162,7 @@ export function ImportCalleDialog({
   onImported: () => void;
   existingTitles: Set<string>;
 }) {
+  useBackClose(true, onClose);
   const [pastedText, setPastedText] = useState("");
   const [selectedTitles, setSelectedTitles] = useState<Set<string>>(new Set());
   const [expandedPreview, setExpandedPreview] = useState<Set<string>>(new Set());

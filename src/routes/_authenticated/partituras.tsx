@@ -1,3 +1,4 @@
+import { useBackClose } from "@/hooks/useBackClose";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Music4, Folder, Pin, X, Plus } from "lucide-react";
@@ -85,6 +86,7 @@ function Partituras() {
 
   const [openFolder, setOpenFolder] = useState<DriveFolder | null>(null);
   const [showManager, setShowManager] = useState(false);
+  useBackClose(showManager, () => setShowManager(false));
 
   function openFolderAccess(folder: DriveFolder) {
     setOpenFolder(folder);

@@ -1,3 +1,4 @@
+import { useBackClose } from "@/hooks/useBackClose";
 import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
@@ -57,6 +58,8 @@ export function ScoreViewer({ folder, onClose }: { folder: DriveFolder; onClose:
   const [full, setFull] = useState(false);
   const [nativeFull, setNativeFull] = useState(false);
   const [open, setOpen] = useState(false);
+  useBackClose(true, onClose);
+  useBackClose(open, () => setOpen(false));
   const ref = useRef<HTMLDivElement>(null);
   const [chrome, setChrome] = useState(true);
   const [chromeTick, setChromeTick] = useState(0);

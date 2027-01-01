@@ -1,3 +1,4 @@
+import { useBackClose } from "@/hooks/useBackClose";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -164,6 +165,7 @@ function NoticeModal({
   notice: Notice | null;
   onClose: () => void;
 }) {
+  useBackClose(open, onClose);
   const save = useSaveNotice();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");

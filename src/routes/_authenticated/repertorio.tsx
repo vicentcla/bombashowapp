@@ -1,3 +1,4 @@
+import { useBackClose } from "@/hooks/useBackClose";
 import { createFileRoute } from "@tanstack/react-router";
 import { DurationInput } from "@/components/DurationInput";
 import { useEffect, useMemo, useState } from "react";
@@ -806,6 +807,7 @@ function StreetSongDialog({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  useBackClose(true, onClose);
   const [title, setTitle] = useState(song?.title ?? "");
   const [tags, setTags] = useState<string[]>(song?.tags ?? []);
   const [busy, setBusy] = useState(false);
@@ -887,6 +889,7 @@ function ArrangementDialog({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  useBackClose(true, onClose);
   const [title, setTitle] = useState(arrangement.title ?? "");
   const [duration, setDuration] = useState(
     durationSecondsToInput(arrangement.duration_seconds ?? 0),

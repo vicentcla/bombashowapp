@@ -18,3 +18,10 @@
 - [x] Fluidez: animación al cambiar de partitura, precarga de la siguiente
 - [x] Copias: descargar (sin contraseña), cargar con contraseña maestra visible/cambiable en perfil del superadmin, copia automática previa
 - [ ] Probar gestos en iPhone real: espera al despliegue
+
+## Plan de mejoras (31 dic 2026)
+- [x] Fase 1: imágenes ligeras, arranque en negro, afinador fiable en iPhone
+- [ ] Fase 2: tamaño de letra (+/−), botón atrás de Android cierra ventanas, protección contra doble pulsación
+- [ ] Fase 3: cerrar bolo suma +1 a cada canción del setlist (una sola vez)
+- [ ] Fase 4: modo sin conexión ligero + «Vaciar caché» en Perfil
+- [ ] Comprobación completa de la app y publicación

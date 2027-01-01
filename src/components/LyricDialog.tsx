@@ -1,3 +1,4 @@
+import { useBackClose } from "@/hooks/useBackClose";
 import { useState } from "react";
 import { X } from "lucide-react";
 import { toast } from "sonner";
@@ -19,6 +20,7 @@ export function LyricDialog({
   existing: Lyric | null;
   onClose: () => void;
 }) {
+  useBackClose(true, onClose);
   const invalidate = useInvalidate();
   const [content, setContent] = useState(existing?.content ?? "");
   const [busy, setBusy] = useState(false);

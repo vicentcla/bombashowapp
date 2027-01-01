@@ -1,3 +1,4 @@
+import { useBusy } from "@/hooks/useBusy";
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -76,6 +77,7 @@ export function BoloMode() {
   const qc = useQueryClient();
   const [openId, setOpenId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const [busy, run] = useBusy();
   const [title, setTitle] = useState("");
   const [fecha, setFecha] = useState("");
   const open = bolos.data?.find((b) => b.id === openId) ?? null;
@@ -147,7 +149,7 @@ export function BoloMode() {
               onChange={(e) => setTitle(e.target.value)}
             />
             <Input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
-            <Button className="w-full" onClick={create} disabled={!title.trim()}>
+            <Button className="w-full" onClick={() => run(create)} disabled={busy || !title.trim()}>
               Crear
             </Button>
           </div>

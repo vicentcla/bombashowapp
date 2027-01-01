@@ -1,3 +1,5 @@
+import { useBusy } from "@/hooks/useBusy";
+import { useBackClose } from "@/hooks/useBackClose";
 import { useMemo, useState } from "react";
 import { Minus, Plus, RotateCcw, BarChart3, X } from "lucide-react";
 import { toast } from "sonner";
@@ -46,6 +48,7 @@ export function Counters({
 }) {
   const addPlay = useAddPlay(scope);
   const reset = useResetCounters(scope);
+  const [busy, run] = useBusy();
   const counts = useCurrentCounts(scope);
   const [showStats, setShowStats] = useState(false);
 
@@ -87,7 +90,8 @@ export function Counters({
           <BarChart3 className="h-4 w-4" /> Estadísticas
         </button>
         <button
-          onClick={doReset}
+          onClick={() => run(doReset)}
+          disabled={busy}
           className="comic comic-press flex items-center gap-2 rounded-md bg-destructive px-3 py-2 text-sm font-extrabold uppercase text-destructive-foreground"
         >
           <RotateCcw className="h-4 w-4" /> Resetear a 0
@@ -187,6 +191,7 @@ function StatsDialog({
   items: CounterItem[];
   onClose: () => void;
 }) {
+  useBackClose(true, onClose);
   const events = usePlayEvents(scope);
   const periods = usePeriods(scope);
   const [view, setView] = useState<View>("period");

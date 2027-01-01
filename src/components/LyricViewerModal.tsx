@@ -1,3 +1,6 @@
+import { useBackClose } from "@/hooks/useBackClose";
+import { useLyricSize } from "@/lib/lyricSize";
+import { LyricSizeControls } from "@/components/LyricSizeControls";
 import { useNavigate } from "@tanstack/react-router";
 import { Pencil, X } from "lucide-react";
 import type { Lyric } from "@/lib/queries";
@@ -17,6 +20,8 @@ export function LyricViewerModal({
 }) {
   const { isAdmin } = useIsAdmin();
   const navigate = useNavigate();
+  const size = useLyricSize();
+  useBackClose(true, onClose);
 
   const handleModify = () => {
     if (!lyric) return;
@@ -49,20 +54,24 @@ export function LyricViewerModal({
                   : "Arreglo"}
             </span>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar"
-            className="comic-sm rounded p-1 hover:bg-muted"
-          >
-            <X className="h-6 w-6" />
-          </button>
+          <div className="flex shrink-0 items-center gap-1">
+            <LyricSizeControls {...size} />
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Cerrar"
+              className="comic-sm rounded p-1 hover:bg-muted"
+            >
+              <X className="h-6 w-6" />
+            </button>
+          </div>
         </div>
 
         <div className="overflow-y-auto py-2">
           {lyric ? (
             <div
-              className="lyrics-body text-base leading-relaxed"
+              className="lyrics-body leading-relaxed"
+              style={{ fontSize: size.fontSize }}
               dangerouslySetInnerHTML={{ __html: sanitizeLyricsHtml(lyric.content) }}
             />
           ) : (

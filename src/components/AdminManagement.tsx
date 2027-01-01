@@ -1,3 +1,4 @@
+import { useBusy } from "@/hooks/useBusy";
 import { haptic } from "@/lib/haptics";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -41,6 +42,7 @@ type UserWithStatus = {
 };
 
 export function AdminManagement() {
+  const [busy, run] = useBusy();
   const { user } = useAuth();
   const { isAdmin } = useIsAdmin();
   const { data: role } = useRole();
@@ -406,7 +408,10 @@ export function AdminManagement() {
             u.status === "approved" && (
               <button
                 type="button"
-                onClick={() => setUserRole(u.id, userRole === "admin" ? "miembro" : "admin")}
+                onClick={() =>
+                  run(() => setUserRole(u.id, userRole === "admin" ? "miembro" : "admin"))
+                }
+                disabled={busy}
                 className={`comic-sm comic-press flex items-center gap-1 rounded px-3 py-1.5 text-sm font-extrabold uppercase ${
                   userRole === "admin"
                     ? "bg-muted text-muted-foreground"
@@ -426,7 +431,8 @@ export function AdminManagement() {
             <>
               <button
                 type="button"
-                onClick={() => setUserStatus(u.id, "approved")}
+                onClick={() => run(() => setUserStatus(u.id, "approved"))}
+                disabled={busy}
                 className="comic-sm comic-press flex items-center gap-1 rounded bg-primary px-3 py-1.5 text-sm font-extrabold uppercase text-primary-foreground"
               >
                 <Check className="h-4 w-4" />
@@ -434,7 +440,8 @@ export function AdminManagement() {
               </button>
               <button
                 type="button"
-                onClick={() => setUserStatus(u.id, "rejected")}
+                onClick={() => run(() => setUserStatus(u.id, "rejected"))}
+                disabled={busy}
                 className="comic-sm comic-press flex items-center gap-1 rounded bg-destructive px-3 py-1.5 text-sm font-extrabold uppercase text-destructive-foreground"
               >
                 <X className="h-4 w-4" />
@@ -445,7 +452,8 @@ export function AdminManagement() {
           {u.status === "rejected" && (
             <button
               type="button"
-              onClick={() => setUserStatus(u.id, "approved")}
+              onClick={() => run(() => setUserStatus(u.id, "approved"))}
+              disabled={busy}
               className="comic-sm comic-press flex items-center gap-1 rounded bg-primary px-3 py-1.5 text-sm font-extrabold uppercase text-primary-foreground"
             >
               <Check className="h-4 w-4" />
@@ -612,7 +620,8 @@ export function AdminManagement() {
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => decideRequest(r.id, r.user_id, true)}
+                      onClick={() => run(() => decideRequest(r.id, r.user_id, true))}
+                      disabled={busy}
                       className="comic-sm comic-press flex items-center gap-1 rounded bg-primary px-3 py-1.5 text-sm font-extrabold uppercase text-primary-foreground"
                     >
                       <Check className="h-4 w-4" />
@@ -620,7 +629,8 @@ export function AdminManagement() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => decideRequest(r.id, r.user_id, false)}
+                      onClick={() => run(() => decideRequest(r.id, r.user_id, false))}
+                      disabled={busy}
                       className="comic-sm comic-press flex items-center gap-1 rounded bg-destructive px-3 py-1.5 text-sm font-extrabold uppercase text-destructive-foreground"
                     >
                       <X className="h-4 w-4" />
@@ -673,7 +683,8 @@ export function AdminManagement() {
                 <div className="flex shrink-0 items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => decideProposal(prop, true)}
+                    onClick={() => run(() => decideProposal(prop, true))}
+                    disabled={busy}
                     className="comic-sm comic-press flex items-center gap-1 rounded bg-primary px-3 py-1.5 text-sm font-extrabold uppercase text-primary-foreground"
                   >
                     <Check className="h-4 w-4" />
@@ -681,7 +692,8 @@ export function AdminManagement() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => decideProposal(prop, false)}
+                    onClick={() => run(() => decideProposal(prop, false))}
+                    disabled={busy}
                     className="comic-sm comic-press flex items-center gap-1 rounded bg-destructive px-3 py-1.5 text-sm font-extrabold uppercase text-destructive-foreground"
                   >
                     <X className="h-4 w-4" />

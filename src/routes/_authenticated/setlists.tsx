@@ -1,3 +1,6 @@
+import { useBackClose } from "@/hooks/useBackClose";
+import { useLyricSize } from "@/lib/lyricSize";
+import { LyricSizeControls } from "@/components/LyricSizeControls";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { DurationInput } from "@/components/DurationInput";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -366,6 +369,8 @@ function SetlistsPage() {
   const [showArchived, setShowArchived] = useState(false);
   const [showNewMenu, setShowNewMenu] = useState(false);
   const [showCopyFrom, setShowCopyFrom] = useState(false);
+  useBackClose(creating, () => setCreating(false));
+  useBackClose(showCopyFrom, () => setShowCopyFrom(false));
   const [copyFromSearch, setCopyFromSearch] = useState("");
 
   // Sensors para drag and drop en modal de creación
@@ -1357,6 +1362,8 @@ function DraggableItem({
 
 // ─── Modal de visualización de letra (igual que en letras.tsx) ──────────────────
 function SetlistLyricModal({ lyric, onClose }: { lyric: Lyric; onClose: () => void }) {
+  useBackClose(true, onClose);
+  const size = useLyricSize();
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
       <div className="comic flex max-h-[85vh] w-full max-w-lg flex-col rounded-xl bg-card p-5 shadow-2xl">
@@ -1367,18 +1374,22 @@ function SetlistLyricModal({ lyric, onClose }: { lyric: Lyric; onClose: () => vo
               {lyric.kind === "calle" ? "Canción de calle" : "Arreglo"}
             </span>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar"
-            className="comic-sm rounded p-1 hover:bg-muted"
-          >
-            <X className="h-6 w-6" />
-          </button>
+          <div className="flex shrink-0 items-center gap-1">
+            <LyricSizeControls {...size} />
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Cerrar"
+              className="comic-sm rounded p-1 hover:bg-muted"
+            >
+              <X className="h-6 w-6" />
+            </button>
+          </div>
         </div>
         <div className="overflow-y-auto py-2">
           <div
-            className="lyrics-body text-base leading-relaxed"
+            className="lyrics-body leading-relaxed"
+            style={{ fontSize: size.fontSize }}
             dangerouslySetInnerHTML={{ __html: sanitizeLyricsHtml(lyric.content) }}
           />
         </div>
@@ -1401,6 +1412,7 @@ function AddSongsToPassModal({
   onAdd: (songIds: string[]) => Promise<void>;
   onAddManual: (title: string, durationSeconds: number) => Promise<void>;
 }) {
+  useBackClose(true, onClose);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [search, setSearch] = useState("");
   const [tag, setTag] = useState("");
@@ -1676,6 +1688,7 @@ function AddBreakModal({
   onClose: () => void;
   onAdd: (minutes: number, afterSectionId: string, title?: string) => Promise<void>;
 }) {
+  useBackClose(true, onClose);
   const [minutes, setMinutes] = useState(15);
   const [title, setTitle] = useState("Descanso");
   const [busy, setBusy] = useState(false);
@@ -1952,6 +1965,8 @@ function SetlistDetail({
   // Tab activo de pases ("all" o el id del pase)
   const [activePassId, setActivePassId] = useState<string>("all");
   const [editingConfig, setEditingConfig] = useState(initialTab === "config");
+  useBackClose(editingConfig, () => setEditingConfig(false));
+  useBackClose(confirmDeletePassId !== null, () => setConfirmDeletePassId(null));
   const [isEditingItems, setIsEditingItems] = useState(false);
   // Para el lyric modal en modo lectura
   const [activeLyric, setActiveLyric] = useState<Lyric | null>(null);

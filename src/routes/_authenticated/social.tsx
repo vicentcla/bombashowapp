@@ -1,3 +1,4 @@
+import { useBackClose } from "@/hooks/useBackClose";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -1552,6 +1553,7 @@ function CopyFromModal({
   onPick: (post: SocialPost) => void;
   onClose: () => void;
 }) {
+  useBackClose(true, onClose);
   const posts = useSocialPosts();
   const [search, setSearch] = useState("");
   const q = search.toLowerCase().trim();
@@ -1619,6 +1621,7 @@ function CopyFromModal({
 // ─── Modal crear plantilla (nombre + red) ───────────────────────────────────────
 
 function CreateTemplateModal({ onClose }: { onClose: () => void }) {
+  useBackClose(true, onClose);
   const save = useSaveSocialTemplate();
   const [name, setName] = useState("");
   const [content, setContent] = useState("");
