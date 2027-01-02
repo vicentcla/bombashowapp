@@ -1,4 +1,5 @@
 import { useBackClose } from "@/hooks/useBackClose";
+import { useBusy } from "@/hooks/useBusy";
 import { useLyricSize } from "@/lib/lyricSize";
 import { LyricSizeControls } from "@/components/LyricSizeControls";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -343,6 +344,7 @@ export function renumberVirtualItems(
 // ─── Componente Principal SetlistsPage ──────────────────────────────────────────
 
 function SetlistsPage() {
+  const [saving, runSave] = useBusy();
   const setlists = useSetlists();
   const invalidate = useInvalidate();
   const reorder = useReorder("setlists");
@@ -802,7 +804,8 @@ function SetlistsPage() {
                     Nuevo Setlist
                   </button>
                   <button
-                    onClick={createFromTemplate}
+                    onClick={() => runSave(createFromTemplate)}
+                    disabled={saving}
                     className="flex w-full items-center gap-2.5 px-4 py-3 text-sm font-extrabold uppercase hover:bg-accent transition-colors text-left border-t border-border"
                   >
                     <LayoutTemplate className="h-4 w-4 text-primary" />
@@ -945,7 +948,8 @@ function SetlistsPage() {
                 return (
                   <button
                     key={s.id}
-                    onClick={() => createFromSetlist(s)}
+                    onClick={() => runSave(() => createFromSetlist(s))}
+                    disabled={saving}
                     className="w-full text-left rounded-lg border border-border bg-background px-4 py-3 hover:border-primary/60 hover:bg-primary/5 transition-all group"
                   >
                     <p className="font-extrabold text-sm group-hover:text-primary transition-colors">
@@ -1150,7 +1154,8 @@ function SetlistsPage() {
             </div>
 
             <button
-              onClick={createSetlist}
+              onClick={() => runSave(createSetlist)}
+              disabled={saving}
               className="comic comic-press flex items-center justify-center gap-2 w-full rounded-md bg-primary py-3 font-extrabold uppercase text-primary-foreground"
             >
               <CheckCircle2 className="h-5 w-5" /> Crear Setlist
@@ -1945,6 +1950,7 @@ function SetlistDetail({
   onBack: () => void;
   initialTab?: "config";
 }) {
+  const [saving, runSave] = useBusy();
   const { user } = useAuth();
   const { isAdmin } = useIsAdmin();
   const setlists = useSetlists();
@@ -2747,7 +2753,8 @@ function SetlistDetail({
                 <X className="h-3.5 w-3.5" /> Cancelar
               </button>
               <button
-                onClick={handleSubmitProposal}
+                onClick={() => runSave(handleSubmitProposal)}
+                disabled={saving}
                 className="comic-sm comic-press flex items-center gap-1.5 rounded-lg bg-amber-500 text-white px-3 py-1.5 text-xs font-extrabold uppercase hover:bg-amber-600"
               >
                 <Lightbulb className="h-3.5 w-3.5" /> Enviar propuesta
@@ -2951,7 +2958,8 @@ function SetlistDetail({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={handleAddPass}
+            onClick={() => runSave(handleAddPass)}
+            disabled={saving}
             className="comic-sm comic-press flex items-center gap-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 px-3 py-1.5 text-xs font-extrabold uppercase border border-primary/30"
           >
             <Plus className="h-3.5 w-3.5" /> Añadir Pase
@@ -3410,7 +3418,8 @@ function SetlistDetail({
             </div>
 
             <button
-              onClick={handleSaveConfig}
+              onClick={() => runSave(handleSaveConfig)}
+              disabled={saving}
               className="comic comic-press flex items-center justify-center gap-2 w-full rounded-md bg-primary py-3 font-extrabold uppercase text-primary-foreground"
             >
               <CheckCircle2 className="h-5 w-5" /> Guardar Cambios
@@ -3446,7 +3455,8 @@ function SetlistDetail({
                     Cancelar
                   </button>
                   <button
-                    onClick={() => handleDeletePass(confirmDeletePassId)}
+                    onClick={() => runSave(() => handleDeletePass(confirmDeletePassId))}
+                    disabled={saving}
                     className="comic comic-press flex-1 rounded-lg bg-destructive py-2 text-sm font-extrabold uppercase text-destructive-foreground"
                   >
                     Eliminar

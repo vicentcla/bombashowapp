@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { useAuth, useProfile, type ApprovalStatus } from "@/hooks/useAuth";
+import { useOfflineCache } from "@/hooks/useOfflineCache";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Clock, LogOut, ShieldAlert, Save, KeyRound, Mail } from "lucide-react";
 
@@ -17,6 +18,7 @@ function AuthGate() {
   const { user, loading: authLoading } = useAuth();
   const profileQuery = useProfile();
   const profile = profileQuery.data;
+  useOfflineCache(user?.id);
 
   useEffect(() => {
     if (!authLoading && !user) {

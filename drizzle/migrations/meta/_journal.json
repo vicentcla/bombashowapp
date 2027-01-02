@@ -29,6 +29,13 @@
       "when": 1793576559137,
       "tag": "0003_bolos_y_copias",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798848835163,
+      "tag": "0004_cerrar_bolo",
+      "breakpoints": true
     }
   ]
 }

@@ -776,6 +776,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cerrar_bolo: { Args: { _bolo_id: string }; Returns: number }
       enviar_reporte_problema: {
         Args: { datos: Json; reporte_id: string }
         Returns: string

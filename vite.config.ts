@@ -7,6 +7,7 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { VitePWA } from "vite-plugin-pwa";
 
 const packageInfo = JSON.parse(
   readFileSync(new URL("./package.json", import.meta.url), "utf8"),
@@ -24,6 +25,31 @@ export default defineConfig({
       __APP_BUILD__: JSON.stringify(buildId),
     },
     plugins: [
+      VitePWA({
+        registerType: "autoUpdate",
+        injectRegister: null,
+        devOptions: { enabled: false },
+        outDir: "dist/client",
+        filename: "sw.js",
+        manifest: false,
+        workbox: {
+          navigateFallback: null,
+          globPatterns: ["assets/*.{js,css}", "*.webp", "icons/*.png", "favicon.png"],
+          globIgnores: ["**/pdf*", "**/*worker*"],
+          maximumFileSizeToCacheInBytes: 1_500_000,
+          runtimeCaching: [
+            {
+              urlPattern: ({ request, url }) =>
+                request.mode === "navigate" &&
+                !url.pathname.startsWith("/~oauth") &&
+                !url.pathname.startsWith("/oauth-callback") &&
+                !url.pathname.startsWith("/api/"),
+              handler: "NetworkFirst",
+              options: { networkTimeoutSeconds: 5 },
+            },
+          ],
+        },
+      }),
       {
         // pdfjs-dist solo se usa en el navegador (import dinámico en useEffect);
         // en el bundle SSR se sustituye por un stub para que Rolldown no lo empaquete.
